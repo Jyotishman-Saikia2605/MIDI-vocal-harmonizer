@@ -21,7 +21,7 @@ jobs:
         run: git clone --depth 1 --branch 9.0.6 https://github.com/juce-framework/JUCE.git dependencies/JUCE
 
       - name: Fetch Rubber Band
-        run: git clone --depth 1 --branch v4.0.0 https://github.com/breakfast/rubberband.git dependencies/rubberband-4.0.0
+        run: git clone --depth 1 --branch v4.0.0 https://github.com/breakfastquay/rubberband.git dependencies/rubberband-4.0.0
 
       - name: Configure
         run: >
