@@ -1,0 +1,34 @@
+# CMake build trees
+/build/
+/out/
+
+# Compiled binaries and libraries
+*.exe
+*.dll
+*.lib
+*.pdb
+*.ilk
+*.obj
+*.o
+
+# Visual Studio
+.vs/
+*.sln
+*.slnx
+*.vcxproj
+*.vcxproj.filters
+*.vcxproj.user
+
+# CMake generated files
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+CTestTestfile.cmake
+Makefile
+
+# Test artifacts
+Testing/
+
+# OS metadata
+.DS_Store
+Thumbs.db
