@@ -54,6 +54,17 @@ Launch the standalone Windows executable:
 & "D:\Development\MIDI-Vocal-Harmonizer\build\MidiVocalHarmonizer_artefacts\Release\MIDI Vocal Harmonizer.exe"
 ```
 
+## Download
+
+Download `MIDI-Vocal-Harmonizer-Windows-x64.zip` from the [latest release](https://github.com/Jyotishman-Saikia2605/MIDI-vocal-harmonizer/releases/latest), extract it, and run `MIDI Vocal Harmonizer.exe`.
+
+The release package is built for 64-bit Windows 11. It does not require JUCE or Rubber Band to be installed. A release is created automatically when a version tag such as `v0.1.0` is pushed:
+
+```powershell
+git tag v0.1.0
+git push origin v0.1.0
+```
+
 ### Hardware Setup Tips (Focusrite Scarlett 2i2 + USB MIDI Keyboard)
 1. Connect your Focusrite Scarlett 2i2 and USB MIDI keyboard before or after launching (click **Rescan** / **Refresh** if plugged in while running).
 2. In **Audio Device Settings**, select **ASIO** and **Focusrite USB ASIO** for lowest latency, set **Sample Rate** to `48000 Hz`, and choose **128 samples** (or `64` / `256` / `512`).

@@ -1,0 +1,69 @@
+name: Build and release Windows application
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-2022
+
+    steps:
+      - name: Check out project
+        uses: actions/checkout@v4
+
+      - name: Fetch JUCE
+        run: git clone --depth 1 --branch 9.0.6 https://github.com/juce-framework/JUCE.git dependencies/JUCE
+
+      - name: Fetch Rubber Band
+        run: git clone --depth 1 --branch v4.0.0 https://github.com/breakfast/rubberband.git dependencies/rubberband-4.0.0
+
+      - name: Configure
+        run: >
+          cmake -S . -B build
+          -G "Visual Studio 17 2022"
+          -A x64
+          -DJUCE_PATH="${{ github.workspace }}/dependencies/JUCE"
+          -DRUBBERBAND_PATH="${{ github.workspace }}/dependencies/rubberband-4.0.0"
+
+      - name: Build
+        run: cmake --build build --config Release --parallel 4
+
+      - name: Run tests
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Package application
+        shell: pwsh
+        run: |
+          $packageDirectory = "dist/MIDI-Vocal-Harmonizer"
+          New-Item -ItemType Directory -Force -Path $packageDirectory | Out-Null
+          Copy-Item "build/MidiVocalHarmonizer_artefacts/Release/MIDI Vocal Harmonizer.exe" $packageDirectory
+          Copy-Item README.md, LICENSE $packageDirectory
+          Compress-Archive -Path $packageDirectory -DestinationPath "dist/MIDI-Vocal-Harmonizer-Windows-x64.zip" -Force
+          Get-FileHash "dist/MIDI-Vocal-Harmonizer-Windows-x64.zip" -Algorithm SHA256 |
+            Format-List | Out-File "dist/MIDI-Vocal-Harmonizer-Windows-x64.zip.sha256"
+
+      - name: Upload application package
+        uses: actions/upload-artifact@v4
+        with:
+          name: MIDI-Vocal-Harmonizer-Windows-x64
+          path: |
+            dist/MIDI-Vocal-Harmonizer-Windows-x64.zip
+            dist/MIDI-Vocal-Harmonizer-Windows-x64.zip.sha256
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "${{ github.ref_name }}"
+          dist/MIDI-Vocal-Harmonizer-Windows-x64.zip
+          dist/MIDI-Vocal-Harmonizer-Windows-x64.zip.sha256
+          --title "MIDI Vocal Harmonizer ${{ github.ref_name }}"
+          --generate-notes
